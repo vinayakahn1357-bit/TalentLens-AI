@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}TalentLens AI™{% endblock %}</title>
+  <meta name="description" content="TalentLens AI™ — Intelligent Candidate Evaluation & Resume Intelligence Platform" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+  <!-- ── Animated Background ───────────────────────────────────────────────── -->
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- ── Navbar ─────────────────────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="TalentLens AI Logo" width="36" height="36"
+          style="border-radius:8px;" />
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">TalentLens</span>
+        <span class="brand-ai">AI™</span>
+      </div>
+    </div>
+
+    <div class="nav-links">
+      <a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+        Home
+      </a>
+      <a href="{{ url_for('upload') }}" class="nav-link {% if request.endpoint == 'upload' %}active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        Upload
+      </a>
+      <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" />
+          <rect x="14" y="3" width="7" height="7" />
+          <rect x="14" y="14" width="7" height="7" />
+          <rect x="3" y="14" width="7" height="7" />
+        </svg>
+        Dashboard
+      </a>
+      <a href="{{ url_for('export_csv') }}" class="nav-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        Export CSV
+      </a>
+    </div>
+
+    <div class="nav-right">
+      <div class="nav-badge">
+        <span class="badge-dot"></span>
+        v2.0
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Flash Messages ─────────────────────────────────────────────────────── -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container">
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}">
+      <span class="flash-icon">{% if category == 'success' %}✅{% elif category == 'error' %}❌{% elif category ==
+        'warning' %}⚠️{% else %}ℹ️{% endif %}</span>
+      <span>{{ message }}</span>
+      <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <!-- ── Main Content ───────────────────────────────────────────────────────── -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <p>TalentLens AI™ &copy; 2025 &mdash; Intelligent Candidate Evaluation Platform &mdash; Powered by Gemini 2.0</p>
+  </footer>
+
+  <!-- ── AI Processing Overlay ─────────────────────────────────────────────── -->
+  <div class="processing-overlay" id="processingOverlay" style="display:none;">
+    <div class="processing-card">
+      <div class="processing-logo">
+        <svg width="48" height="48" viewBox="0 0 32 32" fill="none">
+          <path d="M16 2L30 9V23L16 30L2 23V9L16 2Z" fill="url(#procGrad)" />
+          <path d="M16 9L23 12.5V19.5L16 23L9 19.5V12.5L16 9Z" fill="white" fill-opacity="0.9" />
+          <circle cx="16" cy="16" r="3" fill="url(#procGrad)" />
+          <defs>
+            <linearGradient id="procGrad" x1="2" y1="2" x2="30" y2="30">
+              <stop offset="0%" stop-color="#818cf8" />
+              <stop offset="100%" stop-color="#4ECDC4" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h3 class="processing-title">AI is Evaluating...</h3>
+      <div class="processing-steps">
+        <div class="proc-step active" id="procStep1">
+          <div class="proc-dot"></div>
+          <span>Parsing resume content</span>
+        </div>
+        <div class="proc-step" id="procStep2">
+          <div class="proc-dot"></div>
+          <span>NLP preprocessing & skill extraction</span>
+        </div>
+        <div class="proc-step" id="procStep3">
+          <div class="proc-dot"></div>
+          <span>Gemini AI deep evaluation</span>
+        </div>
+        <div class="proc-step" id="procStep4">
+          <div class="proc-dot"></div>
+          <span>Generating scorecard & report</span>
+        </div>
+      </div>
+      <div class="proc-progress-bar">
+        <div class="proc-progress-fill" id="procProgressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

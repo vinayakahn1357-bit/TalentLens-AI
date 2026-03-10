@@ -1,0 +1,558 @@
+{% extends "base.html" %}
+{% block title %}TalentLens AI™ — Dashboard Analytics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-icon">📊</div>
+    <h1 class="page-title">Dashboard Analytics</h1>
+    <p class="page-subtitle">AI-powered candidate insights, rankings, risk analysis, and skill gap intelligence</p>
+</div>
+
+<!-- ── Stats Row ──────────────────────────────────────────────────────────── -->
+<div class="stats-row">
+    <div class="stat-card">
+        <div class="stat-icon purple">👥</div>
+        <div class="stat-info">
+            <div class="stat-value counter" data-target="{{ analytics.total_candidates }}">{{ analytics.total_candidates
+                }}</div>
+            <div class="stat-label">Total Candidates</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon teal">📊</div>
+        <div class="stat-info">
+            <div class="stat-value counter" data-target="{{ analytics.average_score }}">{{ analytics.average_score }}
+            </div>
+            <div class="stat-label">Avg Match Score %</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">🏆</div>
+        <div class="stat-info">
+            <div class="stat-value counter" data-target="{{ analytics.top_score }}">{{ analytics.top_score }}</div>
+            <div class="stat-label">Top Score %</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue">✅</div>
+        <div class="stat-info">
+            <div class="stat-value counter" data-target="{{ analytics.hire_ready_count }}">{{ analytics.hire_ready_count
+                }}</div>
+            <div class="stat-label">Hire-Ready</div>
+        </div>
+    </div>
+    <div class="stat-card stat-card-link">
+        <a href="{{ url_for('export_csv') }}"
+            style="display:flex; align-items:center; gap:1rem; text-decoration:none; color:inherit; width:100%">
+            <div class="stat-icon orange">📥</div>
+            <div class="stat-info">
+                <div class="stat-value">Export</div>
+                <div class="stat-label">Download CSV</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+{% if analytics.total_candidates == 0 %}
+<div class="card empty-dashboard">
+    <div style="font-size:4rem; margin-bottom:1rem;">📋</div>
+    <h2>No Candidates Yet</h2>
+    <p>Upload resumes on the Upload page to see analytics here.</p>
+    <a href="{{ url_for('upload') }}" class="btn btn-primary" style="margin-top:1.5rem;">Go to Upload →</a>
+</div>
+
+{% else %}
+<!-- ── Insight Banner ────────────────────────────────────────── -->
+{% if analytics.top_5 %}
+<div class="insight-banner">
+    <div class="insight-icon">🎯</div>
+    <div class="insight-text">
+        <strong>Top Pick:</strong>
+        {{ analytics.top_5[0].candidate_name }} scored {{ analytics.top_5[0].match_score }}% —
+        {{ analytics.top_5[0].get('hiring_decision', analytics.top_5[0].get('recommendation', '')) }}
+    </div>
+    <div class="insight-badge">{{ analytics.hire_ready_count }} hire-ready out of {{ analytics.total_candidates }}</div>
+</div>
+{% endif %}
+
+<!-- ── Main Dashboard Grid ────────────────────────────────────────────── -->
+<div class="dashboard-grid">
+
+    <!-- Left: Candidate Ranking List -->
+    <div class="dashboard-left">
+        <div class="card">
+            <div class="card-header">
+                <div class="section-label" style="margin-bottom:0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                    </svg>
+                    Candidates — Ranked
+                </div>
+                <span class="badge">{{ analytics.total_candidates }}</span>
+            </div>
+
+            <input type="text" id="candidateSearch" class="search-input" placeholder="🔍 Search candidates..."
+                oninput="filterCandidates(this.value)" />
+
+            <div class="candidate-list" id="candidateListDB">
+                {% for c in analytics.ranked_candidates %}
+                <a href="{{ url_for('dashboard') }}?candidate={{ c.candidate_name }}"
+                    class="candidate-item {% if selected and selected.candidate_name == c.candidate_name %}active{% endif %}">
+                    <div class="rank-badge-sm">{{ loop.index }}</div>
+                    <div class="candidate-avatar" style="background: hsl({{ loop.index0 * 47 }}, 65%, 52%);">
+                        {{ c.candidate_name[0].upper() if c.candidate_name else '?' }}
+                    </div>
+                    <div class="candidate-info">
+                        <div class="candidate-name">{{ c.candidate_name }}</div>
+                        <div class="candidate-meta">
+                            <span class="candidate-status">{{ c.recommendation }}</span>
+                            {% if c.get('years_experience') and c.get('years_experience') != 'Unknown' %}
+                            <span class="meta-sep">·</span><span class="exp-tag">{{ c.get('years_experience') }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="candidate-score-wrap">
+                        <div
+                            class="candidate-score score-{{ 'high' if c.match_score >= 70 else ('mid' if c.match_score >= 45 else 'low') }}">
+                            {{ c.match_score }}%
+                        </div>
+                        {% if c.get('growth_potential') == 'High' %}
+                        <div class="growth-pill">↑ High Growth</div>
+                        {% endif %}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Center: Scorecard -->
+    <div class="dashboard-center">
+        {% if selected %}
+        <div class="card scorecard-card">
+            <div class="card-header">
+                <div class="section-label" style="margin-bottom:0">Candidate Scorecard</div>
+                <span class="rec-badge rec-{{ selected.recommendation | lower | replace(' ', '-') }}">{{
+                    selected.recommendation }}</span>
+            </div>
+
+            <!-- Score Gauge + Sub-scores -->
+            <div class="gauge-container">
+                <canvas id="gaugeChart" width="200" height="140"></canvas>
+                <div class="gauge-label">
+                    <div class="gauge-value">{{ selected.match_score }}%</div>
+                    <div class="gauge-sub">Match Score</div>
+                    {% if selected.get('percentile') %}
+                    <div class="gauge-percentile">Top {{ 100 - selected.percentile }}%</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Sub-Scores Row -->
+            <div class="sub-scores-row">
+                <div class="sub-score-item">
+                    <div class="sub-score-label">Technical</div>
+                    <div class="sub-score-bar">
+                        <div class="sub-score-fill"
+                            style="width: {{ selected.get('technical_score', 0) }}%; background: #6C63FF;"></div>
+                    </div>
+                    <div class="sub-score-val">{{ selected.get('technical_score', 'N/A') }}%</div>
+                </div>
+                <div class="sub-score-item">
+                    <div class="sub-score-label">Experience</div>
+                    <div class="sub-score-bar">
+                        <div class="sub-score-fill"
+                            style="width: {{ selected.get('experience_score', 0) }}%; background: #4ECDC4;"></div>
+                    </div>
+                    <div class="sub-score-val">{{ selected.get('experience_score', 'N/A') }}%</div>
+                </div>
+                <div class="sub-score-item">
+                    <div class="sub-score-label">Education</div>
+                    <div class="sub-score-bar">
+                        <div class="sub-score-fill"
+                            style="width: {{ selected.get('education_score', 0) }}%; background: #f59e0b;"></div>
+                    </div>
+                    <div class="sub-score-val">{{ selected.get('education_score', 'N/A') }}%</div>
+                </div>
+                <div class="sub-score-item">
+                    <div class="sub-score-label">Culture Fit</div>
+                    <div class="sub-score-bar">
+                        <div class="sub-score-fill"
+                            style="width: {{ selected.get('cultural_fit_score', 0) }}%; background: #ec4899;"></div>
+                    </div>
+                    <div class="sub-score-val">{{ selected.get('cultural_fit_score', 'N/A') }}%</div>
+                </div>
+            </div>
+
+            <!-- Info Grid -->
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">👤 Name</span>
+                    <span class="info-value">{{ selected.candidate_name }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">✉️ Email</span>
+                    <span class="info-value">{{ selected.email }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">📅 Experience</span>
+                    <span class="info-value">{{ selected.get('years_experience', 'N/A') }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">⚠️ Risk</span>
+                    <span class="info-value risk-{{ selected.get('risk_assessment','').lower().replace(' ','-') }}">{{
+                        selected.get('risk_assessment', 'N/A') }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">📈 Growth</span>
+                    <span class="info-value">{{ selected.get('growth_potential', 'N/A') }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">🎓 Education</span>
+                    <span class="info-value">{{ selected.get('education_match', 'N/A') }}</span>
+                </div>
+                {% if selected.get('salary_range_estimate') and selected.get('salary_range_estimate') != 'Unknown' %}
+                <div class="info-item">
+                    <span class="info-label">💰 Salary Est.</span>
+                    <span class="info-value">{{ selected.get('salary_range_estimate') }}</span>
+                </div>
+                {% endif %}
+                {% if selected.get('phone') and selected.get('phone') != 'Not found' %}
+                <div class="info-item">
+                    <span class="info-label">📞 Phone</span>
+                    <span class="info-value">{{ selected.get('phone') }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Hiring Decision Banner -->
+            {% if selected.get('hiring_decision') %}
+            <div class="hiring-decision">
+                <div class="hiring-decision-label">🎯 Hiring Decision</div>
+                <p>{{ selected.get('hiring_decision') }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Strengths -->
+            <div class="skills-section">
+                <div class="skills-label">✅ Strengths</div>
+                <div class="skills-tags">
+                    {% for skill in selected.get('strengths', []) %}
+                    <span class="skill-tag good">{{ skill }}</span>
+                    {% endfor %}
+                    {% if not selected.get('strengths') %}<span class="text-muted">None identified</span>{% endif %}
+                </div>
+            </div>
+
+            <!-- Missing Skills -->
+            <div class="skills-section">
+                <div class="skills-label">⚠️ Missing Skills</div>
+                <div class="skills-tags">
+                    {% for skill in selected.get('missing_skills', []) %}
+                    <span class="skill-tag miss">{{ skill }}</span>
+                    {% endfor %}
+                    {% if not selected.get('missing_skills') %}<span class="text-muted">None — full match!</span>{%
+                    endif %}
+                </div>
+            </div>
+
+            <!-- Red Flags -->
+            {% if selected.get('red_flags') %}
+            <div class="skills-section">
+                <div class="skills-label">🚩 Red Flags</div>
+                <div class="red-flags-list">
+                    {% for flag in selected.get('red_flags', []) %}
+                    <div class="red-flag-item">{{ flag }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Key Highlights -->
+            {% if selected.get('key_highlights') %}
+            <div class="skills-section">
+                <div class="skills-label">⭐ Key Highlights</div>
+                <div class="highlights-list">
+                    {% for h in selected.get('key_highlights', []) %}
+                    <div class="highlight-item">{{ h }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- AI Summary -->
+            <div class="ai-summary">
+                <div class="skills-label">🤖 AI Summary</div>
+                <p>{{ selected.get('candidate_summary', 'No summary available.') }}</p>
+            </div>
+
+            <!-- Interview Questions -->
+            {% if selected.get('interview_questions') %}
+            <div class="interview-questions">
+                <div class="skills-label">💬 Suggested Interview Questions</div>
+                <ol class="questions-list">
+                    {% for q in selected.get('interview_questions', []) %}
+                    <li>{{ q }}</li>
+                    {% endfor %}
+                </ol>
+            </div>
+            {% endif %}
+
+            <a href="{{ url_for('export_csv') }}" class="btn btn-primary btn-block">
+                📥 Export Full Report (CSV)
+            </a>
+        </div>
+
+        {% else %}
+        <div class="card placeholder-card">
+            <div class="placeholder-icon">👈</div>
+            <p>Select a candidate from the list to view their full scorecard</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right: Analytics Charts -->
+    <div class="dashboard-right">
+        <!-- Multi-metric Bar Chart -->
+        <div class="card">
+            <div class="section-label" style="margin-bottom:1rem;">📊 Candidate Scores</div>
+            <canvas id="scoreChart" height="200"></canvas>
+        </div>
+
+        <!-- Recommendation Donut -->
+        <div class="card">
+            <div class="section-label" style="margin-bottom:1rem;">🎯 Recommendation Breakdown</div>
+            <div class="donut-container">
+                <canvas id="donutChart" width="160" height="160"></canvas>
+                <div class="donut-legend" id="donutLegend"></div>
+            </div>
+        </div>
+
+        <!-- Top 5 Ranking -->
+        <div class="card">
+            <div class="section-label" style="margin-bottom:1rem;">🏆 Top Candidates</div>
+            <div class="ranking-list">
+                {% for c in analytics.top_5 %}
+                <div class="ranking-item">
+                    <div
+                        class="rank-num {{ 'rank-gold' if loop.index == 1 else ('rank-silver' if loop.index == 2 else ('rank-bronze' if loop.index == 3 else '')) }}">
+                        {{ loop.index }}</div>
+                    <div class="candidate-avatar sm" style="background: hsl({{ loop.index0 * 47 }}, 65%, 52%);">{{
+                        c.candidate_name[0].upper() }}</div>
+                    <div class="rank-info">
+                        <div class="rank-name">{{ c.candidate_name[:16] }}</div>
+                        <div class="rank-rec">{{ c.recommendation }}</div>
+                    </div>
+                    <div class="rank-score-wrap">
+                        <div class="rank-score">{{ c.match_score }}%</div>
+                        {% if c.get('percentile') %}
+                        <div class="rank-percentile">Top {{ 100 - c.percentile }}%</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Risk Distribution -->
+        <div class="card">
+            <div class="section-label" style="margin-bottom:1rem;">🔰 Risk Distribution</div>
+            <div class="risk-bars">
+                {% set total = analytics.total_candidates %}
+                {% for label, count in analytics.risk_distribution.items() %}
+                <div class="risk-bar-row">
+                    <span class="risk-bar-label risk-{{ label.lower().replace(' ','-') }}">{{ label }}</span>
+                    <div class="risk-bar-track">
+                        <div class="risk-bar-fill risk-fill-{{ label.lower().replace(' ','-') }}"
+                            style="width: {{ (count / total * 100)|round|int if total else 0 }}%"></div>
+                    </div>
+                    <span class="risk-bar-count">{{ count }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Skill Gap Radar -->
+        <div class="card">
+            <div class="section-label" style="margin-bottom:1rem;">🎯 Skill Gap Analysis</div>
+            {% if analytics.skill_gap_data.labels %}
+            <canvas id="radarChart" height="220"></canvas>
+            {% else %}
+            <p style="color: var(--text-muted); text-align:center; padding:2rem 0;">Not enough data for skill gap
+                analysis.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const analyticsData = {{ analytics | tojson | safe }};
+    const selectedData = {{ selected | tojson | safe }} || null;
+
+    // ── Bar Chart: Multi-metric Candidate Scores ──────────────────────────────────
+    const scoreCtx = document.getElementById('scoreChart');
+    if (scoreCtx && analyticsData.score_chart_data.labels.length) {
+        new Chart(scoreCtx, {
+            type: 'bar',
+            data: {
+                labels: analyticsData.score_chart_data.labels,
+                datasets: [
+                    {
+                        label: 'Match Score',
+                        data: analyticsData.score_chart_data.scores,
+                        backgroundColor: analyticsData.score_chart_data.scores.map(s =>
+                            s >= 70 ? 'rgba(78,205,196,0.85)' : s >= 45 ? 'rgba(108,99,255,0.85)' : 'rgba(255,107,107,0.85)'
+                        ),
+                        borderRadius: 6,
+                        borderSkipped: false,
+                    },
+                    {
+                        label: 'Technical',
+                        data: analyticsData.score_chart_data.technical || [],
+                        backgroundColor: 'rgba(129,140,248,0.45)',
+                        borderRadius: 6,
+                        borderSkipped: false,
+                    },
+                    {
+                        label: 'Experience',
+                        data: analyticsData.score_chart_data.experience || [],
+                        backgroundColor: 'rgba(251,146,60,0.45)',
+                        borderRadius: 6,
+                        borderSkipped: false,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: '#8899aa', boxWidth: 10, font: { size: 11 } } }
+                },
+                scales: {
+                    y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8899aa' } },
+                    x: { grid: { display: false }, ticks: { color: '#8899aa', maxRotation: 30, font: { size: 10 } } }
+                }
+            }
+        });
+    }
+
+    // ── Gauge Chart: Match Score ───────────────────────────────────────────────────
+    const gaugeCtx = document.getElementById('gaugeChart');
+    const matchScore = selectedData ? parseInt(selectedData.match_score || 0) : 0;
+    if (gaugeCtx && selectedData) {
+        const gaugeColor = matchScore >= 70 ? '#4ECDC4' : matchScore >= 45 ? '#6C63FF' : '#FF6B6B';
+        new Chart(gaugeCtx, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [matchScore, 100 - matchScore],
+                    backgroundColor: [gaugeColor, 'rgba(255,255,255,0.06)'],
+                    borderWidth: 0,
+                    circumference: 240,
+                    rotation: -120,
+                }]
+            },
+            options: {
+                responsive: false,
+                cutout: '78%',
+                plugins: { legend: { display: false }, tooltip: { enabled: false } }
+            }
+        });
+    }
+
+    // ── Donut Chart: Recommendation Breakdown ────────────────────────────────────
+    const donutCtx = document.getElementById('donutChart');
+    if (donutCtx && analyticsData.recommendation_distribution) {
+        const recLabels = Object.keys(analyticsData.recommendation_distribution);
+        const recData = Object.values(analyticsData.recommendation_distribution);
+        const recColors = {
+            'Strong Fit': '#4ECDC4',
+            'Good Fit': '#6C63FF',
+            'Moderate Fit': '#f59e0b',
+            'Weak Fit': '#fb923c',
+            'Not Suitable': '#FF6B6B',
+            'Unable to evaluate': '#475569',
+        };
+        const colors = recLabels.map(l => recColors[l] || '#6C63FF');
+
+        new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: recLabels,
+                datasets: [{ data: recData, backgroundColor: colors, borderWidth: 0 }]
+            },
+            options: {
+                responsive: false,
+                cutout: '65%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${ctx.parsed}` } }
+                }
+            }
+        });
+
+        // Manual legend
+        const legend = document.getElementById('donutLegend');
+        if (legend) {
+            recLabels.forEach((label, i) => {
+                const item = document.createElement('div');
+                item.className = 'legend-item';
+                item.innerHTML = `<span class="legend-dot" style="background:${colors[i]}"></span><span>${label} (${recData[i]})</span>`;
+                legend.appendChild(item);
+            });
+        }
+    }
+
+    // ── Radar Chart: Skill Gap ─────────────────────────────────────────────────────
+    const radarCtx = document.getElementById('radarChart');
+    if (radarCtx && analyticsData.skill_gap_data.labels.length) {
+        new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: analyticsData.skill_gap_data.labels,
+                datasets: [
+                    {
+                        label: 'Required',
+                        data: analyticsData.skill_gap_data.required,
+                        backgroundColor: 'rgba(108,99,255,0.15)',
+                        borderColor: '#6C63FF',
+                        pointBackgroundColor: '#6C63FF',
+                        borderWidth: 2,
+                    },
+                    {
+                        label: 'Found',
+                        data: analyticsData.skill_gap_data.found,
+                        backgroundColor: 'rgba(78,205,196,0.15)',
+                        borderColor: '#4ECDC4',
+                        pointBackgroundColor: '#4ECDC4',
+                        borderWidth: 2,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { labels: { color: '#8899aa', boxWidth: 10 } } },
+                scales: {
+                    r: {
+                        grid: { color: 'rgba(255,255,255,0.07)' },
+                        ticks: { display: false },
+                        pointLabels: { color: '#8899aa', font: { size: 10 } }
+                    }
+                }
+            }
+        });
+    }
+
+    // ── Search Filter ─────────────────────────────────────────────────────────────
+    function filterCandidates(query) {
+        const items = document.querySelectorAll('#candidateListDB .candidate-item');
+        items.forEach(item => {
+            const name = item.querySelector('.candidate-name')?.textContent.toLowerCase() || '';
+            item.style.display = name.includes(query.toLowerCase()) ? '' : 'none';
+        });
+    }
+</script>
+{% endblock %}

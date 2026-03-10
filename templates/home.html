@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+{% block title %}TalentLens AI™ — Intelligent Resume Evaluation Platform{% endblock %}
+
+{% block content %}
+<!-- ══════════════════════════════════════════════════════════════
+     HERO SECTION
+══════════════════════════════════════════════════════════════ -->
+<section class="hero-section">
+    <!-- Floating particles -->
+    <div class="particles" aria-hidden="true">
+        {% for i in range(18) %}
+        <div class="particle" style="
+      --x: {{ (loop.index * 127 + 43) % 100 }}%;
+      --y: {{ (loop.index * 83 + 17) % 100 }}%;
+      --s: {{ 3 + loop.index % 6 }}px;
+      --d: {{ 4 + loop.index % 8 }}s;
+      --delay: {{ loop.index * 0.4 }}s;
+    "></div>
+        {% endfor %}
+    </div>
+
+    <!-- Hero content -->
+    <div class="hero-content">
+        <!-- Animated logo -->
+        <div class="hero-logo-wrap">
+            <div class="hero-logo-ring ring-outer"></div>
+            <div class="hero-logo-ring ring-mid"></div>
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="TalentLens AI Logo" class="hero-logo-img" />
+        </div>
+
+        <div class="hero-eyebrow">Powered by Gemini 2.0 AI</div>
+
+        <h1 class="hero-title">
+            Find Your
+            <span class="hero-title-gradient">Perfect Hire</span>
+            <br>in Seconds
+        </h1>
+
+        <p class="hero-subtitle">
+            TalentLens AI™ uses advanced AI to deeply analyze resumes, match skills to your job description,
+            and deliver precise candidate scorecards — so you focus on interviewing, not sorting.
+        </p>
+
+        <div class="hero-actions">
+            <a href="{{ url_for('upload') }}" class="btn btn-hero-primary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z" />
+                    <polyline points="13 2 13 9 20 9" />
+                </svg>
+                Start Evaluating Resumes
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-hero-outline">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
+                    <rect x="14" y="14" width="7" height="7" />
+                    <rect x="3" y="14" width="7" height="7" />
+                </svg>
+                View Dashboard
+            </a>
+        </div>
+
+        <!-- Trust badges -->
+        <div class="hero-trust">
+            <div class="trust-item">
+                <span class="trust-icon">🔒</span>
+                <span>Privacy First</span>
+            </div>
+            <div class="trust-sep">·</div>
+            <div class="trust-item">
+                <span class="trust-icon">⚡</span>
+                <span>Real-time AI</span>
+            </div>
+            <div class="trust-sep">·</div>
+            <div class="trust-item">
+                <span class="trust-icon">📊</span>
+                <span>15+ Metrics</span>
+            </div>
+            <div class="trust-sep">·</div>
+            <div class="trust-item">
+                <span class="trust-icon">🎯</span>
+                <span>95%+ Accuracy</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="hero-scroll-hint">
+        <div class="scroll-mouse">
+            <div class="scroll-dot"></div>
+        </div>
+        <span>Scroll to explore</span>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     STATS BANNER
+══════════════════════════════════════════════════════════════ -->
+<section class="stats-banner">
+    <div class="stats-banner-inner">
+        <div class="stats-banner-item">
+            <div class="sb-value">300<span>+</span></div>
+            <div class="sb-label">Skills Detected</div>
+        </div>
+        <div class="sb-divider"></div>
+        <div class="stats-banner-item">
+            <div class="sb-value">15<span>+</span></div>
+            <div class="sb-label">Evaluation Metrics</div>
+        </div>
+        <div class="sb-divider"></div>
+        <div class="stats-banner-item">
+            <div class="sb-value">PDF<span> · DOCX · TXT</span></div>
+            <div class="sb-label">Supported Formats</div>
+        </div>
+        <div class="sb-divider"></div>
+        <div class="stats-banner-item">
+            <div class="sb-value">2.0<span> Flash</span></div>
+            <div class="sb-label">Gemini Model</div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     HOW IT WORKS
+══════════════════════════════════════════════════════════════ -->
+<section class="home-section">
+    <div class="section-header-center">
+        <div class="section-chip">How It Works</div>
+        <h2 class="section-title">From resume to insights in <span class="text-gradient">3 steps</span></h2>
+        <p class="section-desc">Our end-to-end AI pipeline handles everything — from parsing to scoring to ranking.</p>
+    </div>
+
+    <div class="steps-grid">
+        <div class="step-card">
+            <div class="step-num">01</div>
+            <div class="step-icon">📤</div>
+            <h3>Upload Resumes + JD</h3>
+            <p>Drag-and-drop PDF, DOCX, or TXT resumes alongside your job description. Batch upload multiple candidates
+                at once.</p>
+            <div class="step-arrow">→</div>
+        </div>
+        <div class="step-card">
+            <div class="step-num">02</div>
+            <div class="step-icon">🧠</div>
+            <h3>AI Deep Evaluation</h3>
+            <p>Our NLP engine extracts 300+ skills, education, and experience. Gemini 2.0 Flash evaluates each candidate
+                across 15+ dimensions.</p>
+            <div class="step-arrow">→</div>
+        </div>
+        <div class="step-card">
+            <div class="step-num">03</div>
+            <div class="step-icon">📊</div>
+            <h3>Ranked Scorecards</h3>
+            <p>Get precise scores, red flags, interview questions, salary estimates, and a hiring decision — ready to
+                act on immediately.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     FEATURES GRID
+══════════════════════════════════════════════════════════════ -->
+<section class="home-section">
+    <div class="section-header-center">
+        <div class="section-chip">Features</div>
+        <h2 class="section-title">Everything you need to hire <span class="text-gradient">smarter</span></h2>
+    </div>
+
+    <div class="features-grid">
+        <div class="feature-card feature-card-wide">
+            <div class="feature-icon-wrap fc-purple">🎯</div>
+            <h3>Multi-Dimensional Scoring</h3>
+            <p>Four separate scores — Technical Match, Experience Level, Education Fit, Cultural Alignment — combine
+                into a single precise match percentage.</p>
+            <div class="feature-tags">
+                <span>Technical Score</span><span>Experience Score</span><span>Education Score</span><span>Culture
+                    Fit</span>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon-wrap fc-teal">🔍</div>
+            <h3>Smart Skill Detection</h3>
+            <p>300+ technology keywords, certifications, frameworks, and soft skills extracted automatically from every
+                resume.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon-wrap fc-pink">🚩</div>
+            <h3>Risk & Red Flag Analysis</h3>
+            <p>Automatically surface employment gaps, domain mismatches, or missing critical requirements before wasting
+                interview time.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon-wrap fc-amber">💬</div>
+            <h3>Interview Questions</h3>
+            <p>Get 3 targeted, evidence-based interview questions per candidate — tailored to their specific strengths
+                and gaps.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon-wrap fc-blue">💰</div>
+            <h3>Salary Range Estimate</h3>
+            <p>AI-estimated compensation range based on the candidate's experience level, skills, and the role
+                requirements.</p>
+        </div>
+
+        <div class="feature-card feature-card-wide">
+            <div class="feature-icon-wrap fc-green">📈</div>
+            <h3>Analytics Dashboard</h3>
+            <p>Visualize your entire talent pool with bar charts, radar skill-gap analysis, recommendation breakdown
+                donut, risk distribution, and percentile rankings — all in one place.</p>
+            <div class="feature-tags">
+                <span>Skill Gap Radar</span><span>Score Charts</span><span>Risk Analysis</span><span>Top Rankings</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     EVALUATION PREVIEW CARD
+══════════════════════════════════════════════════════════════ -->
+<section class="home-section">
+    <div class="section-header-center">
+        <div class="section-chip">Output Preview</div>
+        <h2 class="section-title">A <span class="text-gradient">complete scorecard</span> for every candidate</h2>
+    </div>
+
+    <div class="preview-card-wrap">
+        <div class="preview-card">
+            <!-- Header -->
+            <div class="preview-header">
+                <div class="preview-avatar">JS</div>
+                <div class="preview-meta">
+                    <div class="preview-name">Jane Smith</div>
+                    <div class="preview-role">Senior Python Developer · 4 years exp</div>
+                </div>
+                <div class="preview-rec-badge">Strong Fit</div>
+            </div>
+
+            <!-- Main score -->
+            <div class="preview-score-row">
+                <div class="preview-main-score">
+                    <div class="pms-value">87<span>%</span></div>
+                    <div class="pms-label">Match Score</div>
+                    <div class="pms-rank">Top 5%</div>
+                </div>
+                <div class="preview-sub-scores">
+                    <div class="pss-item">
+                        <span>Technical</span>
+                        <div class="pss-bar">
+                            <div class="pss-fill" style="width:91%; background:#6C63FF;"></div>
+                        </div>
+                        <span>91%</span>
+                    </div>
+                    <div class="pss-item">
+                        <span>Experience</span>
+                        <div class="pss-bar">
+                            <div class="pss-fill" style="width:83%; background:#4ECDC4;"></div>
+                        </div>
+                        <span>83%</span>
+                    </div>
+                    <div class="pss-item">
+                        <span>Education</span>
+                        <div class="pss-bar">
+                            <div class="pss-fill" style="width:85%; background:#f59e0b;"></div>
+                        </div>
+                        <span>85%</span>
+                    </div>
+                    <div class="pss-item">
+                        <span>Culture Fit</span>
+                        <div class="pss-bar">
+                            <div class="pss-fill" style="width:79%; background:#ec4899;"></div>
+                        </div>
+                        <span>79%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strengths & Missing -->
+            <div class="preview-skills-row">
+                <div class="preview-skills-col">
+                    <div class="preview-label">✅ Strengths</div>
+                    <div class="preview-tags">
+                        <span class="ptag good">Python</span><span class="ptag good">Django</span>
+                        <span class="ptag good">PostgreSQL</span><span class="ptag good">AWS</span>
+                        <span class="ptag good">REST API</span>
+                    </div>
+                </div>
+                <div class="preview-skills-col">
+                    <div class="preview-label">⚠️ Missing</div>
+                    <div class="preview-tags">
+                        <span class="ptag miss">Kubernetes</span><span class="ptag miss">Terraform</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Red flags & decision -->
+            <div class="preview-bottom">
+                <div class="preview-decision">
+                    🎯 <strong>Hiring Decision:</strong> Strongly recommend for technical interview. Excellent
+                    Python/AWS alignment with minor DevOps gaps.
+                </div>
+                <div class="preview-iq">
+                    <div class="preview-label">💬 Interview Question</div>
+                    <div class="preview-question">"Walk me through your most complex PostgreSQL optimization challenge
+                        and how you resolved it."</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Decorative glow -->
+        <div class="preview-glow"></div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     CTA SECTION
+══════════════════════════════════════════════════════════════ -->
+<section class="cta-section">
+    <div class="cta-glow-left"></div>
+    <div class="cta-glow-right"></div>
+    <div class="cta-content">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="TalentLens AI" class="cta-logo" />
+        <h2 class="cta-title">Ready to transform your hiring?</h2>
+        <p class="cta-desc">Upload your first resume and experience AI-powered evaluation in seconds.</p>
+        <a href="{{ url_for('upload') }}" class="btn btn-hero-primary btn-cta">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z" />
+                <polyline points="13 2 13 9 20 9" />
+            </svg>
+            Get Started — It's Free
+        </a>
+        <div class="cta-note">No sign-up required · Works with PDF, DOCX, TXT</div>
+    </div>
+</section>
+{% endblock %}
